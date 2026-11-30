@@ -9,10 +9,12 @@ import FavoriteItem from './components/FavoriteItem';
 
 //여기부터는 문법용(삭제필)
 import Hello from './components/ZebraTestComponent/Hello';
+import InputBox from './components/inputBox';
 
 function App() {
   return (
     <>
+      <InputBox/>
       {/* 보드리스트 */}
       { /* {latestBoardListMock.map(boardListItem => <BoardItem boardListItem={boardListItem}/>)} */}
       
