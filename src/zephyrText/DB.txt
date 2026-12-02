@@ -1,0 +1,453 @@
+1.Db.CREATE
+
+/* DB스키마생성 */
+create Database zephyr default character set UTF8;
+
+/* 유저생성 */
+CREATE USER 'zephyr'@'localhost' identified by '!Welcome123';
+
+
+/* 권한부여 */
+GRANT ALL PRIVILEGES ON zephyr.* to 'zephyr'@'localhost';
+
+flush privileges;
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+create table blog
+(
+`UUID`                char(36) not null comment '테이블ID',
+`IMG_URL`             varchar(45) null comment '이미지URL',
+`TITLE`               varchar(150) not null comment '제목',
+`CONTENTS`            mediumtext not null comment '내용',
+`DELETE_YN`           char(1) not null default 'N' COMMENT '삭제여부',
+`UPDATE_USER`         char(36) null comment '수정자',
+`UPDATE_DATE`         datetime null comment '수정일',
+`CREATE_USER`         char(36) not null comment '생성자',
+`CREATE_DATE`         DATETIME not null comment '생성일',
+primary key (UUID)
+);
+
+
+ALTER TABLE BLOG COMMENT '블로그';
+
+
+drop table blog;
+
+
+
+
+
+
+
+
+
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+insert into blog(`UUID`,`IMG_URL`,`TITLE`,`CONTENTS`,`DELETE_YN`,`UPDATE_USER`,`UPDATE_DATE`,`CREATE_USER`,`CREATE_DATE`)
+VALUES(uuid(),'https://source/unsplash.com/ramdom','2026-11-08 제주도','경기도에서 제주로 배타고 갔음. 숙소는 성산일출봉근처. 맛집을 찾아 다님'
+,'N',null,null,uuid(),now());
+
+insert into blog(`UUID`,`IMG_URL`,`TITLE`,`CONTENTS`,`DELETE_YN`,`UPDATE_USER`,`UPDATE_DATE`,`CREATE_USER`,`CREATE_DATE`)
+VALUES(uuid(),'https://source/unsplash.com/ramdom','2026-11-10 정선카지노','차끌고 정선카지노 다녀와다'
+,'N',null,null,uuid(),now());
+
+commit;
+
+select * from blog;
+
+select  `UUID` AS "아이디",`IMG_URL`,`TITLE`,`CONTENTS`,`DELETE_YN`,`UPDATE_USER`,`UPDATE_DATE`,`CREATE_USER`,`CREATE_DATE` from blog;
+
+
+
+select  
+		`UUID`          as uuid, 
+		`IMG_URL`       as imgUrl,
+		`TITLE`         as title,
+		`CONTENTS`     as contents,
+		`DELETE_YN`    as deleteYn,
+		`UPDATE_USER`  as updateUser,
+		`UPDATE_DATE`  as updateDate,
+		`CREATE_USER`  as createUser,
+		`CREATE_DATE`   as createDate
+		from blog
+
+
+
+
+
+
+
+
+
+
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+CREATE TABLE board
+(
+board_number        INT NOT NULL auto_increment COMMENT '게시물번호',
+title               TEXT NOT NULL COMMENT '게시물 제목',
+content             TEXT NOT NULL COMMENT '게시물 내용',
+write_datetime      DATETIME NOT NULL COMMENT '게시물 작성 날짜 및 시간',
+favorite_count      INT NOT NULL default 0 COMMENT '게시물 좋아요 수',
+comment_count       INT NOT NULL default 0 COMMENT '게시물 댓글 수',
+view_count          INT NOT NULL default 0 COMMENT '게시물 조회 수',
+writer_email        varchar(50) NOT NULL COMMENT '게시물 작성자 이메일',
+primary key(board_number)
+) COMMENT '게시물 테이블';
+
+CREATE TABLE COMMENT
+(
+	comment_number INT NOT NULL COMMENT '댓글 번호',
+    content        TEXT NOT NULL COMMENT '댓글 내용',
+    write_datetime DATETIME not null comment '작성 날짜 및 시간',
+    user_email     varchar(50) not null comment '사용자이메일',
+    board_number   int not null COMMENT '게시물번호',
+	primary key(comment_number)
+) comment '댓글 테이블';
+
+CREATE TABLE favorite
+(
+	user_email varchar(50) not null comment '사용자 이메일',
+    board_number int not null  comment '게시물 번호',
+    primary key(user_email,board_number)
+) comment '좋아요 테이블';
+
+create table image
+(
+	board_number int not null comment '게시물번호',
+    image        text not null comment '게시물 이미지 URL',
+    primary key(board_number)
+) COMMENT '게시물 이미지 테이블';
+
+create table search_log
+(
+	sequence int not null auto_increment comment '시퀀스',
+	search_word text not null comment '검색어',
+    relation_wod text null comment '관련검색어',
+    relaion boolean not null comment '관련 검색어 여부',
+    primary key(sequence)
+) comment '검색 기록 테이블';
+
+create table user
+(
+	email varchar(50) not null comment '사용자 이메일',
+    password varchar(100) not null comment '사용자 비밀번호',
+    nickname varchar(20) not null unique comment '사용자 닉네임',
+    tel_number varchar(15) not null unique comment '사용자 스마트폰번호',
+    address text not null comment '사용자 주소',
+    address_detail text null comment '사용자 상세 주소',
+    profile_image text null comment '사용자 프로필 사진 URL',
+    primary key(email)
+) comment '사용자 테이블';
+
+
+
+alter table image
+	add constraint FK_board_TO_image
+		foreign key (board_number)
+        references board (board_number);
+        
+alter table board
+	add constraint FK_user_TO_board
+		foreign key (writer_email)
+        references user (email);       
+
+alter table favorite
+	add constraint FK_user_TO_favorite
+		foreign key (user_email)
+        references user (email);
+	
+alter table favorite
+	add constraint FK_board_TO_favorite
+		foreign key (board_number)
+        references board (board_number);
+        
+alter table comment
+	add constraint FK_user_TO_comment
+		foreign key (user_email)
+        references user (email);
+alter table comment
+	add constraint FK_board_TO_comment
+		foreign key (board_number)
+        references board (board_number);
+
+-- 최신게시물 뷰
+CREATE VIEW board_list_view AS
+select 
+	b.board_number,
+	b.title,
+	b.content,
+    i.image,
+    b.favorite_count,
+    b.comment_count,
+	b.view_count,
+    b.write_datetime,
+	u.nickname,
+    u.profile_image
+from board as b
+inner join user as u
+on b.writer_email = u.email
+left join (select board_number, any_value(image) as image from image group by board_number) as i 
+on b.board_number = i.board_number;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-- 회원가입
+insert into user values(
+'email@email.com',
+'!Welcome123',
+'nickName',
+'01012345678',
+'부산광역시 부산진구',
+'롯데백화점 1층',
+null
+);
+
+-- 로그인
+select * from 
+	user
+where email = 'email@email.com';
+
+select * from board;
+select * from user;
+commit;
+-- 게시물 작성
+insert into board (title,content,write_datetime,favorite_count,comment_count,view_count,writer_email)
+values('제목입니다','내용입니다.','2023-08-20 20:54',0,0,0,'email@email.com');
+
+insert into board (title,content,write_datetime,favorite_count,comment_count,view_count,writer_email)
+values('제목입니다2','내용입니다2.','2023-08-20 20:54',0,0,0,'email@email.com');
+
+insert into board (title,content,write_datetime,favorite_count,comment_count,view_count,writer_email)
+values('제목입니다3','내용입니다3.','2023-08-20 20:54',0,0,0,'email@email.com');
+
+insert into board (title,content,write_datetime,favorite_count,comment_count,view_count,writer_email)
+values('제목입니다4','내용입니다4.','2023-08-20 20:54',0,0,0,'email@email.com');
+
+insert into board (title,content,write_datetime,favorite_count,comment_count,view_count,writer_email)
+values('제목입니다5','내용입니다5.','2023-08-20 20:54',0,0,0,'email@email.com');
+-- 이미지
+insert into
+image values(1,'url');
+
+ALTER TABLE comment change comment_number comment_number int not null auto_increment comment '댓글 번호';
+-- 댓글작성
+insert into comment (content,write_datetime,user_email,board_number) values
+(
+'반갑습니다.','2023-08-20 20:57','email@email.com',1
+);
+
+update board set comment_count = comment_count +1 where board_number = 1;
+
+-- 좋아요 기능
+insert into favorite values('email@email.com',1);
+
+update board set favorite_count = favorite_count +1 where board_number = 1;
+
+-- 좋아요 취소
+delete from favorite where user_email = 'email@email.com' and board_number =1;
+
+-- 게시물 수정
+update board set title = '수정 제목입니다.',content = '수정 내용 입니다.' where board_number = 1;
+
+delete from image where board_number = 1;
+
+insert into image values(1,'url');
+
+-- 게시물 삭제
+delete from comment where board_number = 1;
+
+delete from favorite where board_number = 1;
+
+delete from board where board_number = 1;
+
+-- ================================================================================================================================
+
+-- 상세 게시물 불러오기
+select 
+	b.board_number,
+    b.title,
+    b.content,
+    b.write_datetime,
+    b.writer_email,
+    u.nickname,
+    u.profile_image
+from board as b
+inner join user as u
+ON b.writer_email = u.email
+where board_number =1;
+
+-- 이미지 가져오기
+select image
+from image
+where board_number = 1;
+
+-- 최신게시물 리스트 불러오기
+-- 1.뷰쿼리
+select * from
+board_list_view
+order by write_datetime desc
+limit 0,5;
+
+-- 2.정상쿼리
+select 
+	b.board_number,
+	b.title,
+	b.content,
+    i.image,
+    b.favorite_count,
+    b.comment_count,
+	b.view_count,
+    b.write_datetime,
+	u.nickname,
+    u.profile_image
+from board as b
+inner join user as u
+on b.writer_email = u.email
+left join (select board_number, any_value(image) as image from image group by board_number) as i 
+on b.board_number = i.board_number
+-- WHERE TITLE LIKE '%다2%' or content like '%다2%' --검색용
+order by b.write_datetime desc
+limit 0,5;
+
+
+
+
+-- 주간 상위 3
+select 
+	b.board_number,
+	b.title,
+	b.content,
+    i.image,
+    b.favorite_count,
+    b.comment_count,
+	b.view_count,
+    b.write_datetime,
+	u.nickname,
+    u.profile_image
+from board as b
+inner join user as u
+on b.writer_email = u.email
+left join (select board_number, any_value(image) as image from image group by board_number) as i 
+on b.board_number = i.board_number
+where b.write_datetime between '2023-08-01' and '2023-08-21'
+order by favorite_count desc,comment_count desc, view_count desc,write_datetime desc
+LIMIT 3;
+
+-- 특정 유저 게시물 리스트
+select 
+	b.board_number,
+	b.title,
+	b.content,
+    i.image,
+    b.favorite_count,
+    b.comment_count,
+	b.view_count,
+    b.write_datetime,
+	u.nickname,
+    u.profile_image
+from board as b
+inner join user as u
+on b.writer_email = u.email
+left join (select board_number, any_value(image) as image from image group by board_number) as i 
+on b.board_number = i.board_number
+where b.writer_email = 'email@email.com'
+order by favorite_count desc,comment_count desc, view_count desc,write_datetime desc
+LIMIT 3;
+
+select 
+	u.email,
+    u.nickname,
+    u.profile_image
+ from favorite as f 
+	inner join user as u
+on f.user_email = u.email
+where f.board_number = 1
+;
+
+-- 댓글리스트
+select
+	u.nickname,
+    u.profile_image,
+    c.write_datetime,
+	c.content
+from comment as c
+inner join user as u
+on c.user_email = u.email
+where c.board_number = 1
+order by write_datetime desc;
+
+-- 인기 검색어 리스트
+select 
+search_word,
+count(search_word) as count
+from search_log
+where relation is false
+group by search_word
+order by count desc
+limit 15;
+
+
+select * from search_log;
+-- 컬럼명 잘못되서 수정
+ALTER TABLE search_log RENAME COLUMN relaion to relation;
+ALTER TABLE search_log RENAME COLUMN relation_wod to relation_word;
+
+-- 관련 검색어 리스트
+select relation_wod,count(relation_wod) as count
+from search_log
+where search_word = '검색어'
+group by relation_word
+order by count desc
+limit 15;
+
+
+-- 유저정보 가져오기/로그인 유저 정보 불러오기
+select * from
+user where email = 'email@email.com';
+
+-- 닉네임 수정
+update user set nickname = '수정 닉네임' where email = 'email@email.com';
+
+-- 프로필 이미지 수정
+update user set profile_image = 'url2' where profile_image = 'email@email.com';
+-- ================================================================================================================================
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+-- ================================================================================================================================
+
+
+-- 게시물 불러오기
