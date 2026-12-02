@@ -1,6 +1,7 @@
 import { User } from "@/types/interface";
 import { create } from "zustand";
 
+//몰라도 될거같긴한데 알아야하나?
 interface LoginUserStore{
     loginUser: User | null;
     setLoginUser: (loginUser:User) => void;
