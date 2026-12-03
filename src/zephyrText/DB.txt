@@ -200,6 +200,13 @@ on b.board_number = i.board_number;
 
 
 
+★★★★★★★★★★★★★★★★★★★★★★★★★★테이블 생성
+
+ALTER TABLE `image` DROP FOREIGN KEY `FK_board_TO_image`;
+ALTER TABLE `image` DROP PRIMARY KEY;
+ALTER TABLE `image` ADD COLUMN `sequence` INT PRIMARY KEY AUTO_INCREMENT COMMENT '이미지 번호';
+ALTER TABLE `image` ADD CONSTRAINT `FK_board_TO_image` FOREIGN KEY (`board_number`) REFERENCES `board` (`board_number`);
+
 
 
 
