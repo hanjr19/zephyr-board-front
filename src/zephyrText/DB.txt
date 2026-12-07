@@ -202,16 +202,21 @@ on b.board_number = i.board_number;
 
 ★★★★★★★★★★★★★★★★★★★★★★★★★★테이블 생성
 
+select * from user;
+delete from user where email = 'email@email.com';
+commit;
+
+-- ★ 1번추가
+select * from board_list_view;
+
 ALTER TABLE `image` DROP FOREIGN KEY `FK_board_TO_image`;
 ALTER TABLE `image` DROP PRIMARY KEY;
 ALTER TABLE `image` ADD COLUMN `sequence` INT PRIMARY KEY AUTO_INCREMENT COMMENT '이미지 번호';
 ALTER TABLE `image` ADD CONSTRAINT `FK_board_TO_image` FOREIGN KEY (`board_number`) REFERENCES `board` (`board_number`);
 
-
-
-
-
-
+-- 2번추가
+ALTER TABLE `user` ADD COLUMN `agreed_personal` boolean NOT NULL COMMENT '개인정보 동의 여부';
+commit;
 
 
 
