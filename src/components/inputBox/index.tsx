@@ -1,4 +1,4 @@
-import { ChangeEvent, Dispatch,KeyboardEvent,SetStateAction,forwardRef } from 'react';
+import { ChangeEvent,KeyboardEvent,forwardRef } from 'react';
 import './style.css';
 
 //properties
@@ -7,7 +7,7 @@ interface Props{
     type : 'text' | 'password';
     placeholder : string;
     value : string;
-    setValue : Dispatch<SetStateAction<string>>
+    onChange : (event: ChangeEvent<HTMLInputElement>) => void;
     error : boolean;
 
     icon? : 'eye-light-off-icon' | 'eye-light-on-icon' | 'expand-right-light-icon';
@@ -23,14 +23,7 @@ const InputBox = forwardRef<HTMLInputElement, Props>((props: Props,ref) => {
     
     // state : properties //
     const {label,type,error,placeholder,value,icon,message} = props;
-    const { setValue,onButtonClick,onKeyDown } = props;
-
-    //event handler : input값 변경 이벤트함수
-    const onChangeHandeler = (event : ChangeEvent<HTMLInputElement>) => {
-        //const value = event.target.value;
-        const { value } = event.target;
-        setValue(value);
-    }
+    const { onChange,onButtonClick,onKeyDown } = props;
 
     //event handler : 키이벤트 처리함수
     const onKeyDownHandler = (event : KeyboardEvent<HTMLInputElement>) => {
@@ -43,7 +36,7 @@ const InputBox = forwardRef<HTMLInputElement, Props>((props: Props,ref) => {
         <div className="inputBox">
             <div className='inputbox-label'>{label}</div>
             <div className={error ? 'inputbox-container-error' : 'inputbox-container'}>
-                <input ref={ref} type={type} className='input' placeholder={placeholder} value={value} onChange={onChangeHandeler} onKeyDown={onKeyDownHandler}/>
+                <input ref={ref} type={type} className='input' placeholder={placeholder} value={value} onChange={onChange} onKeyDown={onKeyDownHandler}/>
                 {onButtonClick !== undefined && (
                     <div className='icon-button' onClick={onButtonClick}>
                         {icon !== undefined && (

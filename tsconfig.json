@@ -20,7 +20,11 @@
     "noEmit": true,
     "jsx": "react-jsx",
     "paths":{
-      "@/*":["./src/*"]
+      "@/*":["./src/*"],
+      "@apis": ["./src/apis"],
+      "@apis/*":["./src/apis/*"],
+      "@constant":["./src/constant"],
+      "@constant/*":["./src/constant/*"],
     }
   },
   "include": [
