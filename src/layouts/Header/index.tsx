@@ -121,6 +121,8 @@ export default function Header() {
     // event handler : 로그아웃 버튼 클릭 이벤트 처리 함수
     const onSignOutButtonHandler = () =>{
       resetLoginUser();
+      //★토큰을 삭제하는 로직
+      setCookie('accessToken', '' , { path: MAIN_PATH(), expires: new Date() });
       navigate(MAIN_PATH());
     };
 
@@ -177,6 +179,11 @@ export default function Header() {
     const isUserPage = pathname.startsWith(USER_PATH(''));
     setUserPage(isUserPage);
   },[pathname]);
+
+  // effect : 로그인 유저가 변경될 때 마다 실행될 함수
+  useEffect(() => {
+    setLogin( loginUser !== null );
+  },[loginUser])
 
   // render : 헤더 레이아웃
     return (

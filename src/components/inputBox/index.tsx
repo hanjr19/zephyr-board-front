@@ -1,6 +1,7 @@
 import { ChangeEvent,KeyboardEvent,forwardRef } from 'react';
 import './style.css';
 
+// ★ 회원가입시 input 박스들이 모두 이걸씀 어떻게 된것인가......
 //properties
 interface Props{
     label : string;
