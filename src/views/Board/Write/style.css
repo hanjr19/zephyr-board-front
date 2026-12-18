@@ -25,10 +25,27 @@
     width : 100%;
 }
 
+/*
 .board-write-title-input{
     width : 100%;
     border : none;
     outline: none;
+
+    background: none;
+
+    color : rgba(0,0,0,1);
+
+    font-size:  32px;
+    font-weight: 500;
+    line-height: 140%;
+}
+*/
+
+.board-write-title-textarea{
+    width : 100%;
+    border : none;
+    outline: none;
+    resize : none;
 
     background: none;
 
