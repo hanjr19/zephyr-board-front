@@ -5,9 +5,9 @@ import Main from './views/Main';
 import Authentication from './views/Authentication';
 import Search from './views/Search';
 import UserP from './views/User';
-import Detail from './views/Board/Detail';
-import Update from './views/Board/Update';
-import Write from './views/Board/Write';
+import BoardDetail from './views/Board/Detail';
+import BoardUpdate from './views/Board/Update';
+import BoardWrite from './views/Board/Write';
 import Container from './layouts/Container';
 import { AUTH_PATH, BOARD_DETAIL_PATH, BOARD_PATH, BOARD_UPDATE_PATH, BOARD_WRITE_PATH, MAIN_PATH, SEARCH_PATH, USER_PATH } from './constant';
 import { useCookies } from 'react-cookie';
@@ -16,6 +16,7 @@ import { GetSignInUserRequest } from './apis';
 import { GetSignInUserResponseDto } from './apis/response/user';
 import { ResponseDto } from './apis/response';
 import { User } from './types/interface';
+
 
 
 // component : Application 컴포넌트
@@ -72,9 +73,9 @@ export default function App() {
           <Route path={SEARCH_PATH(':searchWord')} element={<Search />}/>
           <Route path={USER_PATH(':userEmail')} element={<UserP />}/>
           <Route path={BOARD_PATH()}>
-            <Route path={BOARD_DETAIL_PATH(':boardNumber')} element={ <Detail />} />
-            <Route path={BOARD_WRITE_PATH()} element={ <Write />} />
-            <Route path={BOARD_UPDATE_PATH(':boardNumber')} element={ <Update />} />
+            <Route path={BOARD_DETAIL_PATH(':boardNumber')} element={ <BoardDetail />} />
+            <Route path={BOARD_WRITE_PATH()} element={ <BoardWrite />} />
+            <Route path={BOARD_UPDATE_PATH(':boardNumber')} element={ <BoardUpdate />} />
           </Route>
           <Route path='*' element={<h1>404 Not Found</h1>}/>
         </Route>
