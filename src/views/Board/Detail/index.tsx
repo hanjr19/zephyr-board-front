@@ -65,6 +65,7 @@ export default function BoardDetail() {
       setFavoriteList(favoriteListMock);
       setCommentList(commentListMock);
     },[]);
+
     // render : 상세 하단 컴포넌트 렌더링
     return(
       <div id='board-detail-bottom'>
@@ -80,7 +81,7 @@ export default function BoardDetail() {
           </div>
           <div className='board-detail-bottom-button-group'>
             <div className='icon-button'>
-              <div className='icon comment-fill-icon'></div>
+              <div className='icon comment-icon'></div>
             </div>
             <div className='board-detail-bottom-button-text'>{`댓글 ${12}`}</div>
             <div className='icon-button'>
@@ -107,7 +108,7 @@ export default function BoardDetail() {
           <div className='board-detail-bottom-comment-pagination-box'>
             <Pagination />
           </div>
-          <div className='board-detail-bottom-comment-input-container'>
+          <div className='board-detail-bottom-comment-input-box'>
             <div className='board-detail-bottom-comment-input-container'>
                 <textarea className='board-detail-bottom-comment-textarea' placeholder='댓글을 작성해주세요.' />
                 <div className='board-detail-bottom-comment-button-box'>
